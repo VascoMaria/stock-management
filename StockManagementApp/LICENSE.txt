@@ -1,0 +1,21 @@
+﻿Licença de Utilização
+Fast Metal - Versão 1.0
+
+Serial Number: 4F9A-7D3C-8B2E-1G5H
+
+Copyright © 2024 Fast Metal. Todos os direitos reservados.
+
+Este software é disponibilizado "tal como está", sem qualquer tipo de garantias, expressas ou implícitas, incluindo, mas não se limitando a, garantias de comercialização, adequação a um propósito específico ou não violação de direitos. Em nenhuma hipótese os autores ou detentores dos direitos de autor serão responsabilizados por quaisquer reivindicações, danos ou outras responsabilidades, sejam estas de natureza contratual, extracontratual ou decorrentes de qualquer outro fundamento legal, resultantes de ou relacionadas com o uso, desempenho ou operações realizadas através deste software.
+
+Termos de Utilização
+
+Permissão de Utilização: Ao utilizar a aplicação Fast Metal, o utilizador concorda em respeitar todos os termos e condições estabelecidos nesta licença.
+Distribuição e Modificação: Não é permitida a redistribuição, modificação ou revenda deste software sem a permissão expressa e escrita dos autores.
+Proibição de Modificações: Não é permitido modificar, descompilar ou fazer engenharia reversa deste software em nenhuma circunstância.
+Política de Privacidade
+Esta aplicação pode recolher dados não identificáveis para melhorar a experiência do utilizador. Não serão recolhidos dados pessoais sem o consentimento do utilizador.
+
+Atualizações e Suporte
+Os desenvolvedores não se comprometem a fornecer atualizações regulares ou suporte técnico para esta aplicação.
+
+Nota: Ao continuar a utilizar esta aplicação, o utilizador assume que compreende e aceita os termos acima indicados.

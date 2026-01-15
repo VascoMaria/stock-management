@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Criar Cliente</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      font-family: 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #74ABE2 0%, #5563DE 100%);
+      color: #fff;
+      overflow: hidden; /* Remove barras de rolagem */
+    }
+    select {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  font-size: 16px;
+  width: 100%;
+  box-sizing: border-box;
+  background: #f9f9f9;
+  color: #333;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url('data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDAgNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgZmlsbD0iIzAwMDAwMCIgY2xhc3M9IiIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cGF0aCBkPSJNMTkuMzcgMjguNjZjLS4zMy4zMi0uNzYuNDktMS4xOS40OS0uNDMgMC0uODYtLjE3LTEuMTktLjQ5TDcuNjcgMTkuMTljLS42NS0uNjQtLjY1LTEuNzIgMC0yLjM2LjY0LS42NSAxLjY5LS42NSAyLjM0IDBsOC4zNSA4LjI5IDguMzUtOC4yOWMuNjUtLjY1IDEuNy0uNjUgMi4zNSAwIC42NS42NC42NSAxLjcyIDAgMi4zNmwtMTEuNDEgMTEuNDN6Ij48L3BhdGg+PC9zdmc+');
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px;
+}
+
+select:focus {
+  outline: none;
+  border-color: #aaa;
+}
+
+    
+    .container {
+      background: #ffffff;
+      color: #333;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      backdrop-filter: blur(10px); /* Opcional para efeito adicional */
+    }
+    .container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      z-index: -1;
+    }
+    h1 {
+      font-size: 2.2em;
+      margin-bottom: 20px;
+      font-weight: 700;
+      color: #333;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    input {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      font-size: 16px;
+      width: 100%;
+      box-sizing: border-box;
+      background: #f9f9f9;
+      color: #333;
+    }
+    input::placeholder {
+      color: #888;
+    }
+    button {
+      padding: 12px;
+      font-size: 18px;
+      margin-top: 10px;
+      cursor: pointer;
+      border: none;
+      border-radius: 30px;
+      background: #5563DE;
+      color: #fff;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+    }
+    button:hover {
+      background: #4050b5;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+      transform: translateY(-2px);
+    }
+    /* Notificação Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #333;
+      color: #fff;
+      padding: 15px 20px;
+      border-radius: 5px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+      z-index: 2;
+    }
+    .toast.show {
+      opacity: 1;
+      visibility: visible;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Criar Cliente</h1>
+    <form id="create-client-form">
+      <input type="text" id="name" placeholder="Nome" required>
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="number" id="budget" placeholder="Orçamento" required>
+      <input type="number" id="expenses" placeholder="Despesas" required>
+      <input type="number" id="earnings" placeholder="Ganhos" required>
+      <input type="number" id="goal" placeholder="Objetivo" required>
+      <label for="contactType">Escolher entre NIF ou Número de Telefone:</label>
+      <select id="contactType">
+        <option value="numberPhone" selected>Número de Telefone</option>
+        <option value="nif">NIF</option>
+      </select>
+
+      <!-- Campo de Número de Telefone, por padrão visível -->
+      <input type="text" id="numberPhone" placeholder="Número de Telefone" required>
+
+      <!-- Campo de NIF, escondido inicialmente -->
+      <input type="text" id="nif" placeholder="NIF" style="display:none;">
+      <button type="submit">Criar Cliente</button>
+    </form>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+
+    const contactTypeSelect = document.getElementById('contactType');
+    const numberPhoneInput = document.getElementById('numberPhone');
+    const nifInput = document.getElementById('nif');
+
+    // Função para alternar entre número de telefone e NIF
+    contactTypeSelect.addEventListener('change', function() {
+      if (this.value === 'numberPhone') {
+        numberPhoneInput.style.display = 'block';
+        numberPhoneInput.required = true;
+        numberPhoneInput.value = ""; // Limpar o campo
+        nifInput.style.display = 'none';
+        nifInput.required = false;
+        nifInput.value = ""; // Limpar o campo
+      } else {
+        nifInput.style.display = 'block';
+        nifInput.required = true;
+        nifInput.value = ""; // Limpar o campo
+        numberPhoneInput.style.display = 'none';
+        numberPhoneInput.required = false;
+        numberPhoneInput.value = ""; // Limpar o campo
+      }
+    });
+
+    document.getElementById('create-client-form').addEventListener('submit', async function(event) {
+      event.preventDefault();
+
+      let contactValue;
+      let contactNif;
+      let hasNif;
+
+      if (contactTypeSelect.value === 'nif') {
+        contactNif = nifInput.value;
+        hasNif = true;
+      } else {
+        contactValue = numberPhoneInput.value;
+        hasNif = false;
+      }
+
+      const client = {
+        name: document.getElementById('name').value,
+        budget: parseFloat(document.getElementById('budget').value),
+        expenses: parseFloat(document.getElementById('expenses').value),
+        earnings: parseFloat(document.getElementById('earnings').value),
+        goal: parseFloat(document.getElementById('goal').value),
+        email: document.getElementById('email').value,
+        nif: contactNif,
+        numberPhone: contactValue,
+        hasNif: hasNif,
+        productIds: [],
+        clientsSoldTo: {} // Novo campo inicializado como um mapa vazio
+      };
+
+      try {
+        const response = await axios.post('http://localhost:8080/api/clients', client, {
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (response.status === 201) {
+          showToast(`Bem-vindo, ${client.name}!`);
+          setTimeout(() => {
+            window.location.href = 'client-area.html';
+          }, 900); // Atraso para permitir que a mensagem toast seja visível
+        } else {
+          showToast('Falha ao criar cliente. Por favor, tente novamente.');
+        }
+      } catch (error) {
+        console.error('Erro ao criar cliente:', error);
+        showToast('Ocorreu um erro. Por favor, tente novamente mais tarde.');
+      }
+    });
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 850); // Duração da mensagem toast
+    }
+  </script>
+</body>
+</html>

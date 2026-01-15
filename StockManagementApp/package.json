@@ -1,0 +1,75 @@
+{
+  "name": "stock-management-app",
+  "version": "1.0.0",
+  "overrides": {
+    "stock-management-app": "no-add"
+  },
+  "description": "Aplicativo de gestão de estoque",
+  "author": "Vasco",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "devDependencies": {
+    "@types/axios": "^0.9.36",
+    "axios": "^1.7.2",
+    "electron": "^26.0.0",
+    "electron-builder": "^24.13.3",
+    "electron-reload": "^2.0.0-alpha.1"
+  },
+  "dependencies": {
+    "find-process": "^1.4.7",
+    "node-fetch": "^3.3.2"
+  },
+  "build": {
+    "appId": "com.stockmanagement.app",
+    "productName": "Stock Management App",
+    "files": [
+      "node_modules/**/*",
+      "JRE/**/*",
+      "uploads/**",
+      "addProduct.html",
+      "addProduct.js",
+      "client-area.html",
+      "create-client.html",
+      "external.html",
+      "home.html",
+      "main.js",
+      "package.json",
+      "renderer.js",
+      "product-details.js",
+      "products.html",
+      "product-details.html",
+      "logo.png",
+      "backend.exe",
+      "stopBackEndScript.bat",
+      "icon.ico",
+      "runBackendAsAdmin.bat",
+      "setup-firewall.bat"
+    ],
+    "directories": {
+      "output": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico",
+      "extraResources": [
+      {
+        "from": "app.manifest",
+        "to": "app.manifest"
+      }
+    ]
+    },
+    "asar": false,
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "license": "LICENSE.txt",
+      "packElevateHelper": true
+    }
+  }
+}

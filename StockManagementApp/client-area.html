@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Área do Cliente</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <style>
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #74ABE2 0%, #5563DE 100%);
+      color: #fff;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .header,
+    .footer {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 10px;
+      text-align: center;
+      font-size: 1.5em;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .main-content {
+      display: flex;
+      flex: 1;
+      padding: 20px;
+      gap: 20px;
+      overflow: hidden;
+    }
+
+    .chart-container,
+    .info-container {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .chart-container:hover,
+    .info-container:hover {
+      transform: scale(1.02);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .info-container h1 {
+      font-size: 1.8em;
+      margin-bottom: 20px;
+    }
+
+    .info-container p {
+      font-size: 1em;
+      margin: 10px 0;
+    }
+
+    .value-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 15px;
+      padding: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      transition: background-color 0.3s ease;
+    }
+
+    .value-container:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .value-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .value-actions button {
+      font-size: 1.5em;
+      padding: 5px;
+      transition: background-color 0.3s ease, transform 0.3s ease;
+    }
+
+    .value-actions button:hover {
+      background-color: rgba(255, 255, 255, 0.2);
+      transform: scale(1.1);
+    }
+
+    .button-container {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      margin: 5px;
+      cursor: pointer;
+      border: none;
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0, 0, 0, 0.4);
+      padding-top: 60px;
+      transition: opacity 0.3s ease;
+    }
+
+
+    /* Modal atualizado para combinar com o design geral */
+    .modal-content {
+      background-color: #2A3B55;
+      /* Azul escuro */
+      color: #fff;
+      margin: 5% auto;
+      padding: 20px;
+      border: none;
+      width: 80%;
+      max-width: 500px;
+      border-radius: 15px;
+      text-align: center;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      /* Sombra suave */
+    }
+
+    .modal.show .modal-content {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .close {
+      color: #ccc;
+      font-size: 24px;
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .close:hover,
+    .close:focus {
+      color: #fff;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      margin: 15px 0;
+      border-radius: 8px;
+      border: none;
+      background: #3B4B69;
+      /* Azul intermediário */
+      color: #fff;
+      font-size: 16px;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    input[type="number"]:focus {
+      background: #4C5E85;
+      /* Azul um pouco mais claro */
+      outline: none;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+      /* Sombra leve no foco */
+    }
+
+    #modal-submit-button {
+      background: #5563DE;
+      /* Azul vibrante, consistente com o tema */
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 30px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    #modal-submit-button:hover {
+      background: #74ABE2;
+      /* Tom mais claro para o hover */
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      /* Sombra escura */
+      transform: translateY(-2px);
+    }
+
+    .footer {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 10px;
+      text-align: center;
+      font-size: 1.5em;
+      box-shadow: 0 -4px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .podium-container {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .podium-container h2 {
+      font-size: 1.5em;
+      margin-bottom: 20px;
+      color: #fff;
+    }
+
+    #podium {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .podium-bar {
+      width: 100%;
+      max-width: 300px;
+      background: #fff;
+      color: #333;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+
+    .podium-bar:nth-child(1) {
+      background: linear-gradient(135deg, #f5c518, #f4b831);
+    }
+
+    .podium-bar:nth-child(2) {
+      background: linear-gradient(135deg, #c0c0c0, #b7b7b7);
+    }
+
+    .podium-bar:nth-child(3) {
+      background: linear-gradient(135deg, #cd7f32, #a65b29);
+    }
+
+    .podium-bar .label {
+      font-size: 1em;
+      font-weight: bold;
+      color: #fff;
+    }
+
+    .modal-podium {
+      display: none;
+      position: fixed;
+      z-index: 1;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.4);
+      padding-top: 60px;
+    }
+
+    .modal-content-podium {
+      background-color: #2A3B55;
+      color: #fff;
+      margin: 5% auto;
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      width: 80%;
+      max-width: 500px;
+    }
+
+    .modal-content-podium {
+      position: relative;
+      background-color: #2A3B55;
+      color: #fff;
+      margin: 5% auto;
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      width: 80%;
+      max-width: 500px;
+    }
+
+    .close-podium {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 24px;
+      color: #ccc;
+      font-weight: bold;
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+
+    .close-podium:hover,
+    .close-podium:focus {
+      color: #fff;
+    }
+
+
+/* Container do ícone do carrinho de e-mail */
+.email-cart {
+  position: relative;
+  cursor: pointer;
+  font-size: 25px;
+}
+
+
+.email-cart-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #2c3e50;
+  color: #ecf0f1;
+  padding: 10px;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  transition: background-color 0.3s ease;
+}
+.email-cart-icon i {
+  margin-left: 15px; /* Mova a carta mais para a direita dentro do círculo */
+}
+
+
+.email-cart-icon:hover {
+  background-color: #34495e;
+}
+
+.email-cart-count {
+  font-size: 14px;
+  font-weight: bold;
+  color: #fff;
+  background-color: #e74c3c;
+  border-radius: 55%;
+  padding: 1px 5px;
+  margin-left: 4px;
+  margin-bottom: 20px;
+}
+
+/* Container dos itens do carrinho */
+.cart-content {
+  display: none;
+  position: absolute;
+  top: 0px;
+  right: 0;
+  background-color: rgba(232, 239, 250, 0.95); /* Azul-escuro translúcido para combinar com o tema */
+  border: 1px solid rgba(255, 255, 255, 0.2); /* Borda sutil para manter consistência */
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3); /* Sombra um pouco mais forte */
+  border-radius: 8px;
+  width: 350px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 20px;
+  z-index: 1000;
+}
+
+
+/* Estilo de cada item no carrinho */
+.cart-item {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #f1f1f1;
+  transition: background-color 0.3s ease;
+}
+
+.cart-item:last-child {
+  border-bottom: none;
+}
+
+.cart-item:hover {
+  background-color: #f8f8f8;
+}
+
+.cart-item-image {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 5px;
+  margin-right: 15px;
+  border: 1px solid #ddd;
+}
+
+.cart-item-details {
+  flex-grow: 1;
+}
+
+.cart-item-details p {
+  margin: 0;
+  font-size: 14px;
+  color: #333;
+}
+
+.cart-item-details p strong {
+  font-weight: bold;
+}
+
+.cart-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  font-size: 16px;
+  font-weight: bold;
+  color: #2c3e50;
+  border-top: 1px solid #ddd;
+  background-color: #fff;
+  position: sticky;
+  bottom: 0;
+  padding: 15px 20px;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.cart-footer {
+  padding: 15px 20px;
+  background-color: #f8f8f8;
+  border-top: 1px solid #ddd;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+.cart-footer p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: bold;
+  color: #2c3e50;
+
+}
+/* Botão de remover produto */
+.remove-product {
+  background-color: #e74c3c;
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.remove-product:hover {
+  background-color: #c0392b;
+}
+
+
+@keyframes fadeInCart {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cart-content {
+  max-height: 400px; /* altura máxima com rolagem */
+  overflow-y: auto;  /* ativa a rolagem apenas quando necessário */
+}
+
+
+.cart-content {
+  max-height: none; /* Remove the max-height from here */
+  display: flex;
+  flex-direction: column;
+}
+
+.cart-items-container {
+  max-height: 300px; /* Set a max height for the items container */
+  overflow-y: auto;  /* Enable vertical scrolling when needed */
+  margin-bottom: 10px; /* Add some space before the total */
+}
+
+.cart-footer {
+  margin-top: auto; /* Push the footer to the bottom */
+  position: sticky;
+  bottom: 0;
+  background-color: #f8f8f8;
+  padding: 10px;
+  border-top: 1px solid #ddd;
+}
+
+
+
+  </style>
+</head>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const cartIcon = document.querySelector('.email-cart-icon');
+    const cartContent = document.querySelector('.cart-content');
+
+    // Certifique-se de que o carrinho está fechado no carregamento da página
+    cartContent.style.display = 'none';
+
+    // Alternar o estado do carrinho ao clicar no ícone
+    cartIcon.addEventListener('click', function() {
+      if (cartContent.style.display === 'block') {
+        cartContent.style.display = 'none';
+      } else {
+        cartContent.style.display = 'block';
+      }
+    });
+  });
+</script>
+<body>
+  <div class="header">
+    Área do Cliente
+  </div>
+  <div id="email-cart" class="email-cart">
+    <div class="email-cart-icon">
+      <i class="fas fa-envelope"></i>
+      <span class="email-cart-count" id="email-cart-count">0</span>
+    </div>
+    <div id="cart-content" class="cart-content">
+      <!-- O conteúdo do carrinho será exibido aqui -->
+    </div>
+  </div>
+  <div class="main-content">
+    <div class="chart-container">
+
+      <canvas id="chart"></canvas>
+    </div>
+    <div class="info-container">
+      <h1>Visão Geral Financeira do Cliente</h1>
+      <div id="client-info">
+        <!-- As informações do cliente serão exibidas aqui -->
+      </div>
+
+      <!-- Novo container para o pódio dos 3 clientes mais frequentes -->
+
+
+      <div class="button-container">
+        <button onclick="window.location.href = 'home.html'">Início</button>
+        <button onclick="window.location.href = 'products.html'">Produtos</button>
+        <button onclick="openPodiumModal()">Top Clientes</button>
+      </div>
+    </div>
+  </div>
+
+
+
+
+
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <h2>Atualizar Valor</h2>
+      <input type="number" id="value" placeholder="Introduza o valor" min="1">
+      <button id="modal-submit-button" onclick="submitValue()">Submeter</button>
+    </div>
+  </div>
+
+  <!-- Modal do pódio -->
+  <div id="modal-podium" class="modal-podium">
+    <div class="modal-content-podium">
+      <span class="close-podium" onclick="closePodiumModal()">&times;</span>
+      <h2>Pódio dos Clientes</h2>
+      <div id="podium-content">
+        <div id="podium">
+          <!-- Pódio será gerado dinamicamente aqui -->
+        </div>
+        <!-- Os 3 clientes mais frequentes serão exibidos aqui -->
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    &copy; 2024 Fast Metal
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+
+    // Nova função para buscar e exibir produtos enviados por e-mail
+   // Nova função para buscar e exibir produtos enviados por e-mail
+   async function fetchEmailCart(client) {
+  try {
+    const cartContent = document.getElementById('cart-content');
+    const emailCartCount = document.getElementById('email-cart-count');
+
+    // Limpar o conteúdo atual do carrinho
+    cartContent.innerHTML = '';
+
+    // Buscar todos os produtos da lista productsVender do cliente
+    const productsResponse = await axios.get(`http://localhost:8080/api/clients/${client.id}/productsVender`);
+    const products = productsResponse.data;
+
+    emailCartCount.textContent = products.length;
+
+    let totalValue = 0;
+
+    if (products.length > 0) {
+      const cartItemsContainer = document.createElement('div');
+      cartItemsContainer.className = 'cart-items-container';
+
+      for (const product of products) {
+        totalValue += product.value; // Calcula o valor total
+
+        // Exibe a unidade de medida como "unidade" se for igual a "unit"
+        const unitText = product.unitOfMeasure === 'unit' ? 'unidades' : product.unitOfMeasure;
+
+        const productDiv = document.createElement('div');
+        productDiv.className = 'cart-item';
+        productDiv.innerHTML = `
+          ${product.filename ? `
+              <img src="uploads/${product.filename}" alt="Imagem do Produto" class="cart-item-image">
+            ` : ''}
+          <div class="cart-item-details">
+            <p><strong>Produto:</strong> ${product.name}</p>
+            <p><strong>Quantidade:</strong> ${product.quantity} ${unitText}</p>
+            <p><strong>Valor:</strong> ${product.value.toFixed(2)} €</p>
+          </div>
+          <button class="remove-product" data-product-id="${product.productId}">x</button>
+        `;
+
+        cartItemsContainer.appendChild(productDiv);
+      }
+
+      cartContent.appendChild(cartItemsContainer);
+
+      // Adiciona a soma total dos valores abaixo dos itens do carrinho
+      const footerDiv = document.createElement('div');
+      footerDiv.className = 'cart-footer';
+      footerDiv.innerHTML = `<p><strong>Total:</strong> ${totalValue.toFixed(2)} €</p>`;
+      cartContent.appendChild(footerDiv);
+
+      // Ajusta a altura do contêiner do carrinho
+      const maxItems = 5;
+      if (products.length > maxItems) {
+        cartItemsContainer.style.maxHeight = '300px'; // Altura máxima fixa com rolagem para os itens
+        cartItemsContainer.style.overflowY = 'auto';
+      } else {
+        cartItemsContainer.style.maxHeight = 'auto'; // Ajusta a altura com base no conteúdo
+      }
+
+      // Adiciona evento para os botões de remoção
+      document.querySelectorAll('.remove-product').forEach(button => {
+        button.addEventListener('click', async (event) => {
+          const productId = event.target.dataset.productId;
+          try {
+            // Remover produto da lista do cliente usando o novo endpoint
+            await axios.delete(`http://localhost:8080/api/clients/${client.id}/productsVender/remove/${productId}`);
+            
+            // Atualiza a lista de produtos após a remoção
+            const updatedClientResponse = await axios.get(`http://localhost:8080/api/clients/${client.id}`);
+            fetchEmailCart(updatedClientResponse.data); // Recarregar a lista com o cliente atualizado
+          } catch (error) {
+            console.error('Erro ao remover o produto:', error);
+          }
+        });
+      });
+    } else {
+      emailCartCount.textContent = '0'; // Se não houver produtos, mostrar 0
+      cartContent.innerHTML = '<p>Sem produtos enviados por email</p>';
+    }
+
+    // Mostrar e ocultar o carrinho
+    const emailCart = document.getElementById('email-cart');
+    emailCart.addEventListener('mouseover', () => {
+      cartContent.style.display = 'block';
+    });
+
+    emailCart.addEventListener('mouseout', () => {
+      cartContent.style.display = 'none';
+    });
+  } catch (error) {
+    console.error('Erro ao buscar produtos do cliente:', error);
+  }
+}
+
+
+
+
+
+
+    let currentField, currentOperation, currentClientId;
+    let chart;
+
+    async function fetchClientData() {
+      try {
+        const response = await axios.get('http://localhost:8080/api/clients');
+
+        if (response.data.length > 0) {
+          const client = response.data[0]; // Assumindo o primeiro cliente para simplicidade
+          currentClientId = client.id;
+          displayClientInfo(client);
+          updateChart(client);
+          fetchTop3Clients(client.id);
+          fetchEmailCart(client);
+        } else {
+          window.location.href = 'create-client.html';
+        }
+      } catch (error) {
+        console.error('Erro ao buscar dados do cliente:', error);
+      }
+    }
+
+    function displayClientInfo(client) {
+      const clientInfo = document.getElementById('client-info');
+      clientInfo.innerHTML = `
+        <div class="value-container">
+          <p><strong>Nome:</strong> ${client.name}</p>
+        </div>
+        <div class="value-container">
+          <p><strong>Orçamento:</strong> ${client.budget}</p>
+          <div class="value-actions">
+            <button onclick="openModal('budget', 'decrement', '${client.id}')"><i class="fas fa-minus-circle"></i></button>
+            <button onclick="openModal('budget', 'increment', '${client.id}')"><i class="fas fa-plus-circle"></i></button>
+          </div>
+        </div>
+        <div class="value-container">
+          <p><strong>Despesas:</strong> ${client.expenses}</p>
+          <div class="value-actions">
+            <button onclick="openModal('expenses', 'decrement', '${client.id}')"><i class="fas fa-minus-circle"></i></button>
+            <button onclick="openModal('expenses', 'increment', '${client.id}')"><i class="fas fa-plus-circle"></i></button>
+          </div>
+        </div>
+        <div class="value-container">
+          <p><strong>Ganhos:</strong> ${client.earnings}</p>
+          <div class="value-actions">
+            <button onclick="openModal('earnings', 'decrement', '${client.id}')"><i class="fas fa-minus-circle"></i></button>
+            <button onclick="openModal('earnings', 'increment', '${client.id}')"><i class="fas fa-plus-circle"></i></button>
+          </div>
+        </div>
+        <div class="value-container">
+          <p><strong>Objetivo:</strong> ${client.goal}</p>
+          <div class="value-actions">
+            <button onclick="openModal('goal', 'decrement', '${client.id}')"><i class="fas fa-minus-circle"></i></button>
+            <button onclick="openModal('goal', 'increment', '${client.id}')"><i class="fas fa-plus-circle"></i></button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function fetchTop3Clients(clientId) {
+      try {
+        const response = await axios.get(`http://localhost:8080/api/clients/${clientId}/top3ClientsSoldTo`);
+        if (response.data && response.data.length > 0) {
+          displayPodium(response.data);
+        }
+        else {
+          displayNoClientsMessage();
+        }
+      } catch (error) {
+        console.error('Erro ao buscar os dados dos clientes mais frequentes:', error);
+      }
+    }
+
+    function displayPodium(clients) {
+      const podium = document.getElementById('podium');
+      podium.innerHTML = ''; // Limpa o conteúdo atual
+
+      clients.forEach((client, index) => {
+        const podiumBar = document.createElement('div');
+        podiumBar.className = 'podium-bar';
+
+        podiumBar.innerHTML = `
+      <div class="position">${index + 1}º</div>
+      <div class="label">${client.clientName}</div>
+    `;
+
+        // Adiciona o evento para mostrar as salesCount ao passar o mouse
+        podiumBar.addEventListener('mouseover', function () {
+          podiumBar.querySelector('.label').innerText = `${client.salesCount} €`;
+        });
+
+        // Adiciona o evento para restaurar o nome do cliente quando o mouse sai
+        podiumBar.addEventListener('mouseout', function () {
+          podiumBar.querySelector('.label').innerText = client.clientName;
+        });
+
+        podium.appendChild(podiumBar);
+      });
+    }
+
+
+
+    function displayNoClientsMessage() {
+      const podiumContent = document.getElementById('podium-content');
+      podiumContent.innerHTML = '<p>Ainda sem clientes</p>';
+    }
+
+    function openPodiumModal() {
+      document.getElementById('modal-podium').style.display = 'block';
+      fetchTop3Clients(currentClientId); // Substitua "1" pelo ID do cliente atual
+    }
+
+    function closePodiumModal() {
+      document.getElementById('modal-podium').style.display = 'none';
+    }
+
+    function openModal(field, operation, clientId) {
+      currentField = field;
+      currentOperation = operation;
+      currentClientId = clientId;
+      document.getElementById('modal').style.display = 'block';
+      setTimeout(() => document.querySelector('.modal').classList.add('show'), 10);
+    }
+
+    function closeModal() {
+      document.querySelector('.modal').classList.remove('show');
+      setTimeout(() => document.getElementById('modal').style.display = 'none', 300);
+    }
+
+    async function submitValue() {
+      const value = document.getElementById('value').value;
+      try {
+        await axios.post(`http://localhost:8080/api/clients/${currentClientId}/${currentField}/${currentOperation}/${value}`);
+        closeModal();
+        fetchClientData(); // Atualiza os dados do cliente e o gráfico após a atualização
+      } catch (error) {
+        console.error(`Erro ao atualizar ${currentField} do cliente:`, error);
+      }
+    }
+
+    function updateChart(client) {
+      const ctx = document.getElementById('chart').getContext('2d');
+      if (chart) {
+        chart.data.datasets[0].data = [client.budget, client.expenses, client.earnings, client.goal];
+        chart.update();
+      } else {
+        chart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Orçamento', 'Despesas', 'Ganhos', 'Objetivo'],
+            datasets: [{
+              label: 'Visão Geral Financeira do Cliente',
+              data: [client.budget, client.expenses, client.earnings, client.goal],
+              backgroundColor: [
+                'rgba(255, 99, 132, 0.6)',
+                'rgba(54, 162, 235, 0.6)',
+                'rgba(75, 192, 192, 0.6)',
+                'rgba(153, 102, 255, 0.6)'
+              ],
+              borderColor: [
+                'rgba(255, 99, 132, 1)',
+                'rgba(54, 162, 235, 1)',
+                'rgba(75, 192, 192, 1)',
+                'rgba(153, 102, 255, 1)'
+              ],
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: {
+                ticks: {
+                  font: {
+                    size: 14, // Tamanho da fonte das labels no eixo X
+                    weight: 'bold' // Peso da fonte para maior contraste
+                  }
+                },
+                grid: {
+                  color: 'rgba(255, 255, 255, 0.1)' // Cor das linhas da grade
+                }
+              },
+              y: {
+                ticks: {
+                  font: {
+                    size: 14, // Tamanho da fonte das labels no eixo Y
+                    weight: 'bold' // Peso da fonte para maior contraste
+                  }
+                },
+                grid: {
+                  color: 'rgba(255, 255, 255, 0.1)' // Cor das linhas da grade
+                }
+              }
+            },
+            plugins: {
+              legend: {
+                labels: {
+                  font: {
+                    size: 16, // Tamanho da fonte da legenda
+                    weight: 'bold' // Peso da fonte para maior contraste
+                  }
+                }
+              },
+              tooltip: {
+                titleFont: {
+                  size: 16, // Tamanho da fonte do título do tooltip
+                  weight: 'bold'
+                },
+                bodyFont: {
+                  size: 14, // Tamanho da fonte do corpo do tooltip
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+
+    fetchClientData();
+
+
+    // Adiciona atalho de teclado
+    document.addEventListener('keydown', function (event) {
+      if (event.ctrlKey && event.key === 'n') {
+        event.preventDefault();
+        window.location.href = 'addProduct.html';
+      } else if (event.ctrlKey && event.key === 'p') {
+        event.preventDefault();
+        window.location.href = 'products.html';
+      } else if (event.ctrlKey && event.key === 'c') {
+        event.preventDefault();
+        openPasswordModal();
+      } else if (event.ctrlKey && event.key === 'i') {
+        event.preventDefault();
+        window.location.href = 'home.html';
+      }
+    });
+  </script>
+</body>
+
+</html>

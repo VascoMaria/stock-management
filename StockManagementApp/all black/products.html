@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Produtos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #121212 0%, #1c1c1c 100%);
+      color: #f5f5f5;
+      overflow-x: hidden;
+    }
+
+    .container {
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 215, 0, 0.05));
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255, 215, 0, 0.3);
+    }
+
+    .header button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #6a5acd, #483d8b);
+      color: #f5f5f5;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    .header button:hover {
+      background: linear-gradient(135deg, #7b68ee, #6a5acd);
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+      transform: translateY(-3px);
+    }
+
+    h1 {
+      text-align: center;
+      color: #ffdd57;
+      margin-bottom: 20px;
+      font-size: 3em;
+      text-shadow: 3px 3px 5px rgba(0, 0, 0, 0.7);
+      animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+      0% {
+        text-shadow: 3px 3px 5px rgba(0, 0, 0, 0.7);
+      }
+      100% {
+        text-shadow: 3px 3px 20px rgba(255, 215, 0, 0.8);
+      }
+    }
+
+    .search-bar {
+      background: linear-gradient(135deg, rgba(72, 61, 139, 0.3), rgba(72, 61, 139, 0.1));
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(72, 61, 139, 0.3);
+    }
+
+    .search-bar input[type="text"] {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 30px;
+      background: #333;
+      color: #f5f5f5;
+      transition: all 0.3s ease;
+      box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+    }
+
+    .search-bar input[type="text"]::placeholder {
+      color: #aaa;
+    }
+
+    .search-options {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .filter-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .filter-buttons button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #444, #333);
+      color: #f5f5f5;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.7);
+    }
+
+    .filter-buttons button:hover {
+      background: linear-gradient(135deg, #555, #444);
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.7);
+      transform: translateY(-3px);
+    }
+
+    .product-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .product {
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 215, 0, 0.05));
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      text-align: center;
+      width: 300px;
+      transition: transform 0.3s, background 0.3s;
+      border: 1px solid rgba(255, 215, 0, 0.3);
+    }
+
+    .product:hover {
+      transform: translateY(-10px);
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 215, 0, 0.1));
+    }
+
+    .product img {
+      max-width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 5px;
+      transition: transform 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.7);
+    }
+
+    .product:hover img {
+      transform: scale(1.08);
+    }
+
+    .product h2 {
+      margin-top: 10px;
+      font-size: 1.8em;
+      color: #ffdd57;
+    }
+
+    .product p {
+      margin: 5px 0;
+      color: #bbb;
+    }
+
+    .progress-container {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 5px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .progress-bar {
+      height: 20px;
+      width: 0;
+      transition: width 0.3s, background-color 0.3s;
+    }
+
+    .progress-bar.green {
+      background-color: #28a745;
+    }
+
+    .progress-bar.yellow {
+      background-color: #ffc107;
+    }
+
+    .progress-bar.red {
+      background-color: #dc3545;
+    }
+
+    .product button {
+      padding: 10px 20px;
+      margin: 10px 5px 0;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #483d8b, #6a5acd);
+      color: #f5f5f5;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    .product button:hover {
+      background: linear-gradient(135deg, #6a5acd, #7b68ee);
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+      transform: translateY(-3px);
+    }
+
+    .product .nickname {
+      font-size: 1.1em;
+      font-style: italic;
+      color: #cfcfcf;
+      margin: 5px 0;
+    }
+
+    .product .company {
+      font-size: 1em;
+      color: #b0b0b0;
+      margin: 3px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header">
+    <button onclick="window.location.href = 'home.html'">Voltar à Página Inicial</button>
+    <button id="addProductButton" onclick="window.location.href = 'addProduct.html'">Adicionar Novo Produto</button>
+  </div>
+  <h1>Produtos</h1>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Pesquisar por nome ou número de série" oninput="searchProducts()">
+    <div class="search-options">
+      <input type="radio" id="searchByName" name="searchType" value="name" checked>
+      <label for="searchByName">Nome</label>
+      <input type="radio" id="searchBySerialNumber" name="searchType" value="serialNumber">
+      <label for="searchBySerialNumber">Número de Série</label>
+    </div>
+  </div>
+
+  <div class="filter-buttons">
+    <button onclick="filterProductsByColor('all')">Todos</button>
+    <button onclick="filterProductsByColor('green')">Verde</button>
+    <button onclick="filterProductsByColor('yellow')">Amarelo</button>
+    <button onclick="filterProductsByColor('red')">Vermelho</button>
+  </div>
+
+  <div id="products" class="product-list">
+    <!-- Produtos serão listados aqui -->
+  </div>
+  <script src="renderer.js"></script>
+</body>
+
+</html>

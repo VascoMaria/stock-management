@@ -1,0 +1,124 @@
+StockManagementApp/build/
+stock/stock/javaembutido
+StockManagementApp/node_modules
+stock/stock/BD
+stock/uploads
+stock/stock/embutido/
+StockManagementApp/BD/
+stock/BD
+Setup.txt
+
+####################################
+# Java / Maven / Spring Boot
+####################################
+target/
+**/target/
+
+####################################
+# IDEs
+####################################
+.idea/
+.vscode/
+*.iml
+
+####################################
+# MongoDB
+####################################
+BD/
+db/
+data/
+dump/
+diagnostic.data/
+*.wt
+*.bson
+mongod.lock
+WiredTiger*
+
+####################################
+# Configurações sensíveis (em qualquer pasta)
+####################################
+.env
+**/.env
+
+application.properties
+**/application.properties
+application.yml
+**/application.yml
+application-*.properties
+**/application-*.properties
+application-*.yml
+**/application-*.yml
+
+####################################
+# Node / Frontend
+####################################
+node_modules/
+**/node_modules/
+
+####################################
+# Uploads
+####################################
+uploads/*
+**/uploads/*
+!uploads/.gitkeep
+
+####################################
+# Binaries / runtimes
+####################################
+*.exe
+JRE/
+**/JRE/
+
+####################################
+# Scripts sistema
+####################################
+*.bat
+*.cmd
+
+####################################
+# Installer / status
+####################################
+install_jdk_status.txt
+
+####################################
+# === StockManagementApp ===
+####################################
+
+# Ignorar tudo dentro da app
+StockManagementApp/**
+
+# Reabrir diretórios
+!StockManagementApp/**/
+
+# Permitir frontend
+!StockManagementApp/**/*.html
+!StockManagementApp/**/*.js
+!StockManagementApp/**/*.css
+# bloquear node_modules mesmo que .js esteja permitido
+StockManagementApp/node_modules/
+StockManagementApp/**/node_modules/
+
+
+# Permitir assets
+!StockManagementApp/**/*.png
+!StockManagementApp/**/*.jpg
+!StockManagementApp/**/*.jpeg
+!StockManagementApp/**/*.svg
+!StockManagementApp/**/*.ico
+
+# Permitir config frontend
+!StockManagementApp/package.json
+!StockManagementApp/package-lock.json
+!StockManagementApp/app.manifest
+!StockManagementApp/LICENSE.txt
+
+
+####################################
+# Outros
+####################################
+notas/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+

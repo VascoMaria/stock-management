@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #74ABE2 0%, #5563DE 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    h1 {
+      text-align: center;
+      color: #fff;
+      margin-bottom: 20px;
+      font-size: 2.5em;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(10px);
+      flex: 1;
+    }
+
+    .product-container {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .product-photo {
+      flex: 1;
+      max-width: 45%;
+      margin: 10px;
+    }
+
+    .product-photo img {
+      width: 100%;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .product-details {
+      flex: 1;
+      max-width: 45%;
+      margin: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(10px);
+      text-align: center;
+    }
+
+    .product-details h2 {
+      margin-top: 0;
+      color: #fff;
+      border-bottom: 2px solid #fff;
+      padding-bottom: 10px;
+    }
+
+    .product-details p {
+      margin: 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1em;
+    }
+
+    .product-details p i {
+      margin-right: 10px;
+      color: #fff;
+    }
+
+    /* Histórico de Produto */
+    .history-container {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 20px;
+      border-radius: 20px;
+      /* Bordas arredondadas para o contêiner do histórico */
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      margin-top: 20px;
+      backdrop-filter: blur(10px);
+      max-width: 100%;
+      /* Ajusta a largura do contêiner ao tamanho da tela */
+      width: 90%;
+      max-height: 350px;
+      /* Define uma altura máxima para permitir rolagem vertical */
+      overflow-y: auto;
+      /* Adiciona uma barra de rolagem vertical se necessário */
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      /* Borda sutil para um efeito mais profissional */
+    }
+
+    .history-container h3 {
+      margin-top: 0;
+      color: #fff;
+      border-bottom: 2px solid #fff;
+      padding-bottom: 10px;
+    }
+
+    .history-container .history-entry {
+      padding: 15px;
+      /* Espaçamento interno para cada entrada */
+      margin: 10px 0;
+      border-radius: 15px;
+      /* Bordas arredondadas para cada entrada */
+      font-size: 1.1em;
+      /* Tamanho de fonte um pouco maior */
+    }
+
+    .history-container .history-entry.added {
+      background-color: rgba(0, 255, 0, 0.3);
+      /* Fundo verde claro para adições */
+      color: green;
+    }
+
+    .history-container .history-entry.removed {
+      background-color: rgba(255, 0, 0, 0.3);
+      /* Fundo vermelho claro para remoções */
+      color: red;
+    }
+
+    .history-container .history-entry p {
+      margin: 0;
+    }
+
+
+
+
+    pre {
+      white-space: pre-wrap;
+      background-color: #f4f4f4;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      color: #333;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 10px 5px;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .carousel {
+      position: relative;
+      max-width: 100%;
+      margin: 20px auto;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .carousel-images {
+      display: flex;
+      transition: transform 0.5s ease-in-out;
+    }
+
+    .carousel-image {
+      min-width: 100%;
+    }
+
+    .carousel-image img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
+
+    .carousel-controls {
+      display: flex;
+      justify-content: space-between;
+      position: absolute;
+      top: 50%;
+      /* Ajusta a posição vertical ao meio do carrossel */
+      width: 100%;
+      transform: translateY(-50%);
+      /* Centraliza verticalmente as setas */
+    }
+
+
+
+    .carousel-control {
+      background-color: rgba(0, 0, 0, 0.5);
+      color: white;
+      padding: 5px;
+      border-radius: 3px;
+      cursor: pointer;
+      margin: 0 3px;
+      font-size: 16px;
+      text-align: center;
+      width: 27px;
+      /* Tamanho reduzido */
+      height: 27px;
+      /* Tamanho reduzido */
+      line-height: 25px;
+    }
+
+    .carousel-control:hover {
+      background-color: rgba(0, 0, 0, 0.8);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0, 0, 0, 0.4);
+      padding-top: 60px;
+    }
+
+    .modal-content button {
+      background: linear-gradient(135deg, #74ABE2 0%, #5563DE 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+      font-size: 16px;
+      margin: 10px 2px;
+      cursor: pointer;
+      border-radius: 5px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .modal-content button:hover {
+      background-color: #45a049;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-content button:active {
+      background-color: #388e3c;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, #74ABE2 0%, #5563DE 100%);
+      margin: 5% auto;
+      padding: 20px;
+      border: 1px solid #888;
+      width: 80%;
+      max-width: 500px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .modal-content h2 {
+      color: #fff;
+      margin-top: 0;
+      border-bottom: 2px solid #fff;
+      padding-bottom: 10px;
+    }
+
+    .close {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .close:hover,
+    .close:focus {
+      color: black;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    input[type="number"] {
+      width: calc(100% - 22px);
+      padding: 10px;
+      margin: 10px 0;
+      box-sizing: border-box;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    @media (max-width: 768px) {
+      .product-container {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .product-photo,
+      .product-details {
+        max-width: 100%;
+      }
+
+      .product-details button {
+        margin-top: 10px;
+        width: 100%;
+      }
+    }
+
+    footer {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.3);
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 -5px 10px rgba(0, 0, 0, 0.2);
+      position: relative;
+      margin-top: auto;
+    }
+
+    footer p {
+      margin: 0;
+      font-size: 1em;
+    }
+
+    #client-results {
+      border: 1px solid #ccc;
+      max-height: 150px;
+      overflow-y: auto;
+      background: white;
+      position: absolute;
+      width: calc(100% - 20px);
+      z-index: 1000;
+    }
+
+    .client-result {
+      padding: 8px;
+      cursor: pointer;
+    }
+
+    .client-result:hover {
+      background-color: #f0f0f0;
+    }
+
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 999;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(5px);
+      padding-top: 50px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, #74ABE2 0%, #5563DE 100%);
+      margin: auto;
+      padding: 20px;
+      border-radius: 15px;
+      width: 80%;
+      max-width: 500px;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      animation: slideIn 0.5s ease;
+      text-align: center;
+      color: #fff;
+    }
+
+    .close {
+      position: absolute;
+      right: 15px;
+      top: 10px;
+      font-size: 28px;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .close:hover {
+      color: #ff6666;
+    }
+
+    .modal-content h2 {
+      font-size: 1.8em;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #fff;
+      padding-bottom: 10px;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    input[type="password"] {
+      width: calc(100% - 40px);
+      padding: 10px;
+      margin: 15px auto;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 1em;
+      text-align: center;
+    }
+
+    input[type="number"]::placeholder,
+    input[type="text"]::placeholder,
+    input[type="password"]::placeholder {
+      color: #ddd;
+    }
+
+    input[type="number"]:focus,
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      outline: none;
+      border: 1px solid #74ABE2;
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .modal-buttons button {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      padding: 10px 30px;
+      font-size: 1em;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s;
+    }
+
+    .modal-buttons button:hover {
+      background: rgba(255, 255, 255, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-buttons button:active {
+      transform: translateY(0);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateY(-50px);
+      }
+
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .modal-buttons button {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      padding: 10px 30px;
+      font-size: 1em;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s;
+    }
+
+    .modal-buttons button:hover {
+      background: rgba(255, 255, 255, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-buttons button:active {
+      transform: translateY(0);
+    }
+
+    /* Estilos unificados para os botões dos modais */
+    .modal-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    /* Estilo dos botões dentro dos modais */
+    .modal-buttons button {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      padding: 10px 30px;
+      font-size: 1em;
+      border-radius: 25px;
+      cursor: pointer;
+      color: white;
+      transition: background 0.3s, transform 0.3s;
+    }
+
+    /* Efeito hover para os botões */
+    .modal-buttons button:hover {
+      background: rgba(255, 255, 255, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Efeito active para os botões */
+    .modal-buttons button:active {
+      transform: translateY(0);
+    }
+
+    /* Estilo para o botão de "Confirm Delete" (opcional, caso queira um destaque) */
+    .modal-buttons button[onclick="confirmDeleteProduct()"] {
+      background: rgba(255, 0, 0, 0.3);
+    }
+
+    .modal-buttons button[onclick="confirmDeleteProduct()"]:hover {
+      background: rgba(255, 0, 0, 0.5);
+    }
+
+/* Estilo para a lista de resultados do cliente */
+#client-results {
+  border: 1px solid #ccc;
+  background: white;
+  position: absolute;
+  width: calc(100% - 20px);
+  z-index: 1000;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* Estilo para cada item da lista de resultados */
+.client-result {
+  padding: 10px;
+  cursor: pointer;
+  font-size: 1em;
+  color: #333;
+  background-color: #f9f9f9;
+  transition: background 0.3s;
+}
+
+/* Efeito de hover para cada item */
+.client-result:hover {
+  background-color: #eee;
+}
+
+/* Estilo para o texto dentro dos itens da lista */
+.client-result span {
+  font-weight: bold;
+}
+
+/* Estilo para garantir que o campo de pesquisa e a lista de resultados fiquem dentro do modal */
+.modal-content {
+  position: relative;
+}
+
+/* Estilo para o input */
+input[type="text"]#soldToClientName {
+  width: calc(100% - 20px);
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Atualize a altura do modal e adicione rolagem interna */
+.modal-content {
+  max-height: 80vh; /* Define uma altura máxima para o modal */
+  overflow-y: auto; /* Adiciona rolagem vertical se necessário */
+}
+
+/* Estilo para a lista de resultados do cliente */
+#client-results {
+  border: 1px solid #ccc;
+  background: white;
+  position: relative;
+  width: calc(100% - 20px);
+  z-index: 1000;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+  max-height: 150px; /* Define a altura máxima para a lista de resultados */
+  overflow-y: auto; /* Adiciona rolagem vertical se necessário */
+}
+
+/* Estilo para cada item da lista de resultados */
+.client-result {
+  padding: 10px;
+  cursor: pointer;
+  font-size: 1em;
+  color: #333;
+  background-color: #f9f9f9;
+  transition: background 0.3s;
+}
+
+/* Efeito de hover para cada item */
+.client-result:hover {
+  background-color: #eee;
+}
+
+/* Mensagem de Erro */
+/* Estilo da mensagem de erro */
+.error-message {
+  color: #d9534f; /* Vermelho para erros */
+  background-color: #f2dede; /* Fundo claro para destacar a mensagem */
+  border: 1px solid #d9534f; /* Borda vermelha */
+  padding: 10px;
+  border-radius: 4px;
+  margin-top: 10px;
+  font-size: 14px;
+  word-wrap: break-word; /* Quebra a linha para manter o texto dentro dos limites */
+  overflow-wrap: break-word; /* Alternativa para garantir a quebra de linha */
+  max-width: 80%; /* Ajusta a largura máxima da mensagem para 80% do contêiner pai */
+  width: auto; /* Permite que a largura se ajuste ao conteúdo */
+  white-space: pre-wrap; /* Mantém a quebra de linha para o texto longo */
+  text-align: left; /* Alinha o texto à esquerda */
+  box-sizing: border-box; /* Inclui padding e border na largura total */
+  position: absolute; /* Posiciona a mensagem de erro dentro do modal */
+  left: 50%; /* Move a mensagem para o meio do contêiner pai */
+  transform: translateX(-50%); /* Ajusta a posição para centralizar horizontalmente */
+}
+
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <button id="back-to-products" onclick="window.location.href = 'products.html'">Voltar aos Produtos</button>
+    <h1>Detalhes do Produto</h1>
+    <div class="product-container">
+      <div class="product-photo">
+        <div id="product-carousel" class="carousel">
+          <!-- Carousel images will be inserted here -->
+        </div>
+      </div>
+      <div class="product-details" id="product-details">
+        <!-- Product details will be displayed here -->
+
+      </div>
+    </div>
+    <div id="product-history" class="history-container">
+      <!-- Product history will be displayed here -->
+    </div>
+  </div>
+
+ <!-- Modal HTML -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <h2>Atualizar Stock</h2>
+    <div class="input-container">
+      <input type="number" id="amount" placeholder="Insira a quantidade" min="1">
+      <!-- Campo para o nome do vendedor -->
+      <div class="search-container">
+        <input type="text" id="soldToClientName" placeholder="Insira o cliente" oninput="searchClients(this.value)">
+        <div id="client-results"></div>
+      </div>
+    </div>
+    <div class="modal-buttons">
+      <button id="modal-increase-button" onclick="submitStockChange('increase')">Aumentar</button>
+      <button id="modal-decrease-button" onclick="submitStockChange('decrease')">Diminuir</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+<div id="minimumQuantityModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeMinimumQuantityModal()">&times;</span>
+    <h2>Atualizar Quantidade Mínima</h2>
+    <input type="number" id="minimumQuantityAmount" placeholder="Insira a quantidade" min="1">
+    <div class="modal-buttons">
+      <button id="minimum-increase-button" onclick="submitMinimumQuantityChange('increase')">Aumentar</button>
+      <button id="minimum-decrease-button" onclick="submitMinimumQuantityChange('decrease')">Diminuir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para envio de produto por e-mail -->
+<div id="emailModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeEmailModal()">&times;</span>
+    <h2>Enviar Produto por E-mail</h2>
+    <label for="quantityToDispatch">Quantidade para vender:</label>
+    <input type="number" id="quantityToDispatch" min="1" placeholder="Insira a quantidade para vender">
+    <button onclick="submitEmail()">Enviar</button>
+  </div>
+
+  <!-- Mensagem de erro -->
+  <div id="emailErrorMessage" class="error-message" style="display: none;"></div>
+</div>
+
+
+
+
+<div id="adminPasswordModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeAdminPasswordModal()">&times;</span>
+    <h2>Confirmar Palavra-Passe de Administrador</h2>
+    <input type="password" id="adminPassword" placeholder="Introduza a palavra-passe do administrador">
+    <div class="error-message" id="admin-error-message"></div>
+    <div class="modal-buttons">
+      <button onclick="confirmDeleteProduct()">Confirmar Eliminação</button>
+    </div>
+  </div>
+</div>
+
+
+  <footer>
+    <p>&copy; 2024 Fast Metal. Todos os direitos reservados.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="product-details.js"></script>
+</body>
+
+</html>
